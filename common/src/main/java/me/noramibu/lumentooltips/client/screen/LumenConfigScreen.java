@@ -51,6 +51,7 @@ public final class LumenConfigScreen extends Screen {
     private static final String PARTICLE_PREFIX = "modules.particleSafety.";
     private static final String PREVIEW_PREFIX = "modules.preview.";
     private static final List<Category> CATEGORIES = List.of(
+            category("controls.", "general", Items.CRAFTING_TABLE),
             new Category("keybinds", "screen.lumen_tooltips.config.controls", Items.TRIPWIRE_HOOK),
             category("modules.itemEditor.", "item_editor", Items.WRITABLE_BOOK),
             category("modules.tooltip.", "tooltip", Items.NAME_TAG),

@@ -22,8 +22,9 @@ import net.minecraft.world.item.component.WrittenBookContent;
 import org.joml.Matrix3x2fStack;
 
 record LumenBookTooltipComponent(
-    Component page, LumenConfig.PreviewConfig config, Identifier style)
+    Component page, Component footer, LumenConfig.PreviewConfig config, Identifier style)
     implements TooltipComponent, ClientTooltipComponent {
+  private static final int MAX_LINES = 14;
   private static final Identifier BACKGROUND = Identifier.parse("textures/gui/book.png");
 
   static Optional<TooltipComponent> create(ItemStack stack) {
@@ -68,11 +69,9 @@ record LumenBookTooltipComponent(
       LumenConfig.PreviewConfig config) {
     return Optional.of(
         new LumenBookTooltipComponent(
-            page.copy()
-                .append(" ")
-                .append(
-                    Component.translatable("tooltip.lumen_tooltips.book.pages", pageCount)
-                        .withStyle(ChatFormatting.GRAY)),
+            page,
+            Component.translatable("tooltip.lumen_tooltips.book.pages", pageCount)
+                .withStyle(ChatFormatting.GRAY),
             config,
             stack.get(DataComponents.TOOLTIP_STYLE)));
   }
@@ -112,9 +111,13 @@ record LumenBookTooltipComponent(
     pose.scale(0.7f, 0.7f);
     int lineY = 0;
     for (FormattedCharSequence line : font.split(this.page, 112)) {
+      if (lineY >= MAX_LINES * 8) {
+        break;
+      }
       graphics.drawString(font, line, 0, lineY, 0xFF000000, false);
       lineY += 8;
     }
+    graphics.drawString(font, this.footer, 0, 148, 0xFF808080, false);
     pose.popMatrix();
   }
 

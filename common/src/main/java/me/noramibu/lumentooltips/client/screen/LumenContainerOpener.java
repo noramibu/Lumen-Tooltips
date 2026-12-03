@@ -8,7 +8,7 @@ import me.noramibu.lumentooltips.tooltip.preview.LumenEnderChestMemory;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.inventory.BookViewScreen;
-import net.minecraft.client.input.KeyEvent;
+import net.minecraft.client.input.InputWithModifiers;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.item.ItemStack;
@@ -17,7 +17,7 @@ import net.minecraft.world.item.Items;
 public final class LumenContainerOpener {
   private LumenContainerOpener() {}
 
-  public static boolean tryOpen(ItemStack stack, KeyEvent event) {
+  public static boolean tryOpen(ItemStack stack, InputWithModifiers event) {
     LumenConfig.PreviewConfig previewConfig = LumenConfigManager.current().modules.preview;
     if (!previewConfig.enabled
         || !LumenInputBinding.matches(previewConfig.openKey, event)) {
@@ -74,7 +74,14 @@ public final class LumenContainerOpener {
     if (book == null) {
       return false;
     }
-    Minecraft.getInstance().setScreen(new BookViewScreen(book));
+    Minecraft minecraft = Minecraft.getInstance();
+    Screen parent = minecraft.screen;
+    minecraft.setScreen(new BookViewScreen(book) {
+      @Override
+      public void onClose() {
+        minecraft.setScreen(parent);
+      }
+    });
     return true;
   }
 }

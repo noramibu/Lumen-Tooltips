@@ -5,10 +5,11 @@ import me.noramibu.lumentooltips.client.LumenItemEditor;
 import me.noramibu.lumentooltips.tooltip.preview.LumenContainerContents;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.ItemSlotMouseAction;
 import net.minecraft.client.gui.components.Tooltip;
+import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.inventory.ContainerScreen;
 import net.minecraft.client.gui.screens.inventory.PageButton;
-import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
@@ -22,8 +23,8 @@ import net.minecraft.world.inventory.ChestMenu;
 import net.minecraft.world.inventory.MenuType;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
-import org.lwjgl.glfw.GLFW;
 import org.jspecify.annotations.Nullable;
+import org.lwjgl.glfw.GLFW;
 
 public final class LumenContainerScreen extends ContainerScreen {
   private static final int COLUMNS = 9;
@@ -50,6 +51,11 @@ public final class LumenContainerScreen extends ContainerScreen {
         parent instanceof LumenContainerScreen container
             ? container.breadcrumb.copy().append(SEPARATOR).append(containerItem.getHoverName())
             : containerItem.getHoverName();
+  }
+
+  @Override
+  protected void addItemSlotMouseAction(ItemSlotMouseAction action) {
+    // This client-only menu must not send bundle actions to the real server menu.
   }
 
   @Override
@@ -98,7 +104,13 @@ public final class LumenContainerScreen extends ContainerScreen {
 
   @Override
   public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
-    return this.backButton != null && this.backButton.mouseClicked(event, doubleClick);
+    if (this.backButton != null && this.backButton.mouseClicked(event, doubleClick)) {
+      return true;
+    }
+    return this.hoveredSlot != null
+        && isHovering(this.hoveredSlot.x, this.hoveredSlot.y, 16, 16, event.x(), event.y())
+        && (LumenItemEditor.trySaveToStorage(this.hoveredSlot.getItem(), event)
+            || LumenContainerOpener.tryOpen(this.hoveredSlot.getItem(), event));
   }
 
   @Override

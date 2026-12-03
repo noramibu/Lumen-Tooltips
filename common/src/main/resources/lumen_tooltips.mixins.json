@@ -21,6 +21,7 @@
     "GuiGraphicsMixin",
     "ItemStackTooltipMixin",
     "KeyboardHandlerMixin",
+    "LivingEntityRotationMixin",
     "MobBucketItemAccessor",
     "MouseHandlerMixin",
     "OptionsScreenMixin",

@@ -9,8 +9,14 @@ import org.spongepowered.asm.mixin.injection.ModifyArg;
 
 @Mixin(Gui.class)
 public abstract class GuiMixin {
-  @ModifyArg(method = "renderSelectedItemName(Lnet/minecraft/client/gui/GuiGraphics;)V", at = @At(value = "INVOKE", target = "Lnet/minecraft/network/chat/MutableComponent;append(Lnet/minecraft/network/chat/Component;)Lnet/minecraft/network/chat/MutableComponent;"))
-  private Component lumenTooltips$guardSelectedItemName(Component name) {
-    return LumenTextGuard.protect(name);
-  }
+    @ModifyArg(
+            method = "renderSelectedItemName*",
+            at =
+                    @At(
+                            value = "INVOKE",
+                            target =
+                                    "Lnet/minecraft/network/chat/MutableComponent;append(Lnet/minecraft/network/chat/Component;)Lnet/minecraft/network/chat/MutableComponent;"))
+    private Component lumenTooltips$guardSelectedItemName(Component name) {
+        return LumenTextGuard.protect(name);
+    }
 }
