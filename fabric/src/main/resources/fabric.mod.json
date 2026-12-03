@@ -27,6 +27,6 @@
     "fabricloader": ">=${fabric_loader_version}"
   },
   "suggests": {
-    "itemeditor": ">=25"
+    "itemeditor": ">=26"
   }
 }

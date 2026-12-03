@@ -32,163 +32,148 @@ import net.minecraft.world.level.block.state.properties.WoodType;
 import org.jspecify.annotations.Nullable;
 
 final class LumenSignTooltipComponent implements TooltipComponent, ClientTooltipComponent {
-  private static final float SIGN_BOX_HEIGHT = 102.0F;
-  private static final float SIGN_SCALE = 62.500004F;
-  private static final float SIGN_TEXT_SCALE = 0.9765628F;
-  private static final float SIGN_TEXT_OFFSET = 24.0F;
-  private static final float HANGING_SIZE = 72.0F;
-  private static final float HANGING_TEXT_OFFSET = 49.0F;
-  private static final int SIGN_LINE_HEIGHT = 10;
-  private static final int SIGN_MAX_LINE_WIDTH = 90;
-  private static final int HANGING_LINE_HEIGHT = 9;
-  private static final int HANGING_MAX_LINE_WIDTH = 60;
+    private static final float SIGN_BOX_HEIGHT = 102.0F;
+    private static final float SIGN_SCALE = 62.500004F;
+    private static final float SIGN_TEXT_SCALE = 0.9765628F;
+    private static final float SIGN_TEXT_OFFSET = 24.0F;
+    private static final float HANGING_SIZE = 72.0F;
+    private static final float HANGING_TEXT_OFFSET = 49.0F;
+    private static final int SIGN_LINE_HEIGHT = 10;
+    private static final int SIGN_MAX_LINE_WIDTH = 90;
+    private static final int HANGING_LINE_HEIGHT = 9;
+    private static final int HANGING_MAX_LINE_WIDTH = 60;
 
-  private final Component[] lines;
-  private final int textColor;
-  private final LumenConfig.PreviewConfig config;
-  private final WoodType woodType;
-  private final boolean hanging;
-  private final Model.@Nullable Simple model;
+    private final Component[] lines;
+    private final int textColor;
+    private final LumenConfig.PreviewConfig config;
+    private final WoodType woodType;
+    private final boolean hanging;
+    private final Model.@Nullable Simple model;
 
-  private LumenSignTooltipComponent(
-      SignBlock block, SignText text, LumenConfig.PreviewConfig config) {
-    this.lines = text.getMessages(Minecraft.getInstance().isTextFilteringEnabled());
-    this.textColor =
-        text.hasGlowingText()
-            ? text.getColor().getTextColor()
-            : AbstractSignRenderer.getDarkColor(text);
-    this.config = config;
-    this.woodType = SignBlock.getWoodType(block);
-    this.hanging = block instanceof HangingSignBlock;
-    this.model =
-        this.hanging
-            ? null
-            : StandingSignRenderer.createSignModel(
-                Minecraft.getInstance().getEntityModels(),
-                this.woodType,
-                PlainSignBlock.Attachment.WALL);
-  }
-
-  static Optional<TooltipComponent> create(ItemStack stack, LumenConfig.PreviewConfig config) {
-    if (!(stack.getItem() instanceof BlockItem blockItem)
-        || !(blockItem.getBlock() instanceof SignBlock block)) {
-      return Optional.empty();
+    private LumenSignTooltipComponent(SignBlock block, SignText text, LumenConfig.PreviewConfig config) {
+        this.lines = text.getMessages(Minecraft.getInstance().isTextFilteringEnabled());
+        this.textColor =
+                text.hasGlowingText() ? text.getColor().getTextColor() : AbstractSignRenderer.getDarkColor(text);
+        this.config = config;
+        this.woodType = SignBlock.getWoodType(block);
+        this.hanging = block instanceof HangingSignBlock;
+        this.model = this.hanging
+                ? null
+                : StandingSignRenderer.createSignModel(
+                        Minecraft.getInstance().getEntityModels(), this.woodType, PlainSignBlock.Attachment.GROUND);
     }
-    Minecraft minecraft = Minecraft.getInstance();
-    if (minecraft.level == null) {
-      return Optional.empty();
-    }
-    BlockEntity entity = block.newBlockEntity(BlockPos.ZERO, block.defaultBlockState());
-    if (!(entity instanceof SignBlockEntity sign)) {
-      return Optional.empty();
-    }
-    sign.setLevel(minecraft.level);
-    TypedEntityData<BlockEntityType<?>> data = stack.get(DataComponents.BLOCK_ENTITY_DATA);
-    if (data != null) {
-      try {
-        data.loadInto(sign, minecraft.level.registryAccess());
-      } catch (RuntimeException exception) {
-        return Optional.empty();
-      }
-    }
-    SignText text = hasText(sign.getFrontText()) ? sign.getFrontText() : sign.getBackText();
-    return Optional.of(new LumenSignTooltipComponent(block, text, config));
-  }
 
-  @Override
-  public int getHeight(Font font) {
-    return switch (this.config.density) {
-      case COMPACT -> 72;
-      case VANILLA -> 84;
-      case COMFORTABLE -> 96;
-    };
-  }
-
-  @Override
-  public int getWidth(Font font) {
-    return switch (this.config.density) {
-      case COMPACT -> 96;
-      case VANILLA -> 112;
-      case COMFORTABLE -> 128;
-    };
-  }
-
-  @Override
-  public void extractImage(
-      Font font, int x, int y, int width, int height, GuiGraphicsExtractor graphics) {
-    int previewWidth = getWidth(font);
-    int previewHeight = getHeight(font);
-    int renderX = x + (width - previewWidth) / 2;
-    if (this.hanging) {
-      Identifier texture =
-          Identifier.withDefaultNamespace(
-              "textures/gui/hanging_signs/" + this.woodType.name() + ".png");
-      int size = Math.min(previewWidth, previewHeight);
-      int textureX = renderX + (previewWidth - size) / 2;
-      graphics.blit(
-          RenderPipelines.GUI_TEXTURED, texture, textureX, y, 0, 0, size, size, 16, 16);
-      float factor = size / HANGING_SIZE;
-      drawText(
-          font,
-          graphics,
-          textureX + size / 2.0F,
-          y + HANGING_TEXT_OFFSET * factor,
-          factor,
-          HANGING_LINE_HEIGHT,
-          HANGING_MAX_LINE_WIDTH);
-      return;
+    static Optional<TooltipComponent> create(ItemStack stack, LumenConfig.PreviewConfig config) {
+        if (!(stack.getItem() instanceof BlockItem blockItem) || !(blockItem.getBlock() instanceof SignBlock block)) {
+            return Optional.empty();
+        }
+        Minecraft minecraft = Minecraft.getInstance();
+        if (minecraft.level == null) {
+            return Optional.empty();
+        }
+        BlockEntity entity = block.newBlockEntity(BlockPos.ZERO, block.defaultBlockState());
+        if (!(entity instanceof SignBlockEntity sign)) {
+            return Optional.empty();
+        }
+        sign.setLevel(minecraft.level);
+        TypedEntityData<BlockEntityType<?>> data = stack.get(DataComponents.BLOCK_ENTITY_DATA);
+        if (data != null) {
+            try {
+                data.loadInto(sign, minecraft.level.registryAccess());
+            } catch (RuntimeException exception) {
+                return Optional.empty();
+            }
+        }
+        SignText text = hasText(sign.getFrontText()) ? sign.getFrontText() : sign.getBackText();
+        return Optional.of(new LumenSignTooltipComponent(block, text, config));
     }
-    float factor = previewHeight / SIGN_BOX_HEIGHT;
-    if (this.model != null) {
-      graphics.sign(
-          this.model,
-          SIGN_SCALE * factor,
-          this.woodType,
-          renderX,
-          y,
-          renderX + previewWidth,
-          y + previewHeight);
-    }
-    drawText(
-        font,
-        graphics,
-        renderX + previewWidth / 2.0F,
-        y + SIGN_TEXT_OFFSET * factor,
-        SIGN_TEXT_SCALE * factor,
-        SIGN_LINE_HEIGHT,
-        SIGN_MAX_LINE_WIDTH);
-  }
 
-  private void drawText(
-      Font font,
-      GuiGraphicsExtractor graphics,
-      float centerX,
-      float centerY,
-      float scale,
-      int lineHeight,
-      int maxLineWidth) {
-    graphics.pose().pushMatrix();
-    graphics.pose().translate(centerX, centerY);
-    graphics.pose().scale(scale, scale);
-    int startY = -this.lines.length * lineHeight / 2;
-    for (int index = 0; index < this.lines.length; index++) {
-      List<FormattedCharSequence> split = font.split(this.lines[index], maxLineWidth);
-      if (split.isEmpty()) {
-        continue;
-      }
-      FormattedCharSequence line = split.getFirst();
-      graphics.text(
-          font,
-          line,
-          -font.width(line) / 2,
-          startY + index * lineHeight,
-          this.textColor,
-          false);
+    @Override
+    public int getHeight(Font font) {
+        return switch (this.config.density) {
+            case COMPACT -> 72;
+            case VANILLA -> 84;
+            case COMFORTABLE -> 96;
+        };
     }
-    graphics.pose().popMatrix();
-  }
 
-  private static boolean hasText(SignText text) {
-    return Arrays.stream(text.getMessages(false)).anyMatch(line -> !line.getString().isBlank());
-  }
+    @Override
+    public int getWidth(Font font) {
+        return switch (this.config.density) {
+            case COMPACT -> 96;
+            case VANILLA -> 112;
+            case COMFORTABLE -> 128;
+        };
+    }
+
+    @Override
+    public void extractImage(Font font, int x, int y, int width, int height, GuiGraphicsExtractor graphics) {
+        int previewWidth = getWidth(font);
+        int previewHeight = getHeight(font);
+        int renderX = x + (width - previewWidth) / 2;
+        if (this.hanging) {
+            Identifier texture =
+                    Identifier.withDefaultNamespace("textures/gui/hanging_signs/" + this.woodType.name() + ".png");
+            int size = Math.min(previewWidth, previewHeight);
+            int textureX = renderX + (previewWidth - size) / 2;
+            graphics.blit(RenderPipelines.GUI_TEXTURED, texture, textureX, y, 0, 0, size, size, 16, 16, 16, 16);
+            float factor = size / HANGING_SIZE;
+            drawText(
+                    font,
+                    graphics,
+                    textureX + size / 2.0F,
+                    y + HANGING_TEXT_OFFSET * factor,
+                    factor,
+                    HANGING_LINE_HEIGHT,
+                    HANGING_MAX_LINE_WIDTH);
+            return;
+        }
+        float factor = previewHeight / SIGN_BOX_HEIGHT;
+        if (this.model != null) {
+            graphics.sign(
+                    this.model,
+                    SIGN_SCALE * factor,
+                    this.woodType,
+                    renderX,
+                    y,
+                    renderX + previewWidth,
+                    y + previewHeight);
+        }
+        drawText(
+                font,
+                graphics,
+                renderX + previewWidth / 2.0F,
+                y + SIGN_TEXT_OFFSET * factor,
+                SIGN_TEXT_SCALE * factor,
+                SIGN_LINE_HEIGHT,
+                SIGN_MAX_LINE_WIDTH);
+    }
+
+    private void drawText(
+            Font font,
+            GuiGraphicsExtractor graphics,
+            float centerX,
+            float centerY,
+            float scale,
+            int lineHeight,
+            int maxLineWidth) {
+        graphics.pose().pushMatrix();
+        graphics.pose().translate(centerX, centerY);
+        graphics.pose().scale(scale, scale);
+        int startY = -this.lines.length * lineHeight / 2;
+        for (int index = 0; index < this.lines.length; index++) {
+            List<FormattedCharSequence> split = font.split(this.lines[index], maxLineWidth);
+            if (split.isEmpty()) {
+                continue;
+            }
+            FormattedCharSequence line = split.getFirst();
+            graphics.text(font, line, -font.width(line) / 2, startY + index * lineHeight, this.textColor, false);
+        }
+        graphics.pose().popMatrix();
+    }
+
+    private static boolean hasText(SignText text) {
+        return Arrays.stream(text.getMessages(false))
+                .anyMatch(line -> !line.getString().isBlank());
+    }
 }

@@ -10,6 +10,10 @@ public final class LumenOptionRegistry {
     private static final String ITEM_EDITOR_STORAGE_PREFIX = "modules.itemEditor.";
     private static final List<ConfigOption> OPTIONS = List.of(
             ConfigOption.toggle(
+                    "controls.showConfigButton",
+                    config -> config.controls.showConfigButton,
+                    (config, value) -> config.controls.showConfigButton = value),
+            ConfigOption.toggle(
                     "modules.particleSafety.limitElderGuardians",
                     config -> config.modules.particleSafety.limitElderGuardians,
                     (config, value) -> config.modules.particleSafety.limitElderGuardians = value),

@@ -15,7 +15,9 @@ import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.gui.screens.inventory.MenuAccess;
+import net.minecraft.client.input.InputWithModifiers;
 import net.minecraft.client.input.KeyEvent;
+import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.contents.TranslatableContents;
 import net.minecraft.world.inventory.AbstractContainerMenu;
@@ -46,6 +48,11 @@ public abstract class AbstractContainerScreenMixin<T extends AbstractContainerMe
   @Shadow
   protected abstract List<Component> getTooltipFromContainerItem(ItemStack stack);
 
+  @Shadow
+  private Slot getHoveredSlot(double mouseX, double mouseY) {
+    throw new AssertionError();
+  }
+
   @Inject(method = "removed", at = @At("HEAD"))
   private void lumenTooltips$captureEnderChest(CallbackInfo callbackInfo) {
     LumenEnderChestMemory.capture(getMenu(), this.title);
@@ -53,17 +60,28 @@ public abstract class AbstractContainerScreenMixin<T extends AbstractContainerMe
 
   @Inject(method = "keyPressed", at = @At("HEAD"), cancellable = true)
   private void lumenTooltips$handleHoveredItem(
-      KeyEvent event, CallbackInfoReturnable<Boolean> callbackInfo) {
-    if (this.hoveredSlot == null
-        || this.hoveredSlot.getItem().isEmpty()
-        || !getMenu().getCarried().isEmpty()) {
-      return;
-    }
-    if (lumenTooltips$saveToItemEditor(event)
-        || lumenTooltips$openItemEditor(event)
-        || LumenContainerOpener.tryOpen(this.hoveredSlot.getItem(), event)) {
+          KeyEvent event, CallbackInfoReturnable<Boolean> callbackInfo) {
+    if (lumenTooltips$handleHoveredItem(this.hoveredSlot, event)) {
       callbackInfo.setReturnValue(true);
     }
+  }
+
+  @Inject(method = "mouseClicked", at = @At("HEAD"), cancellable = true)
+  private void lumenTooltips$handleClickedItem(
+      MouseButtonEvent event, boolean doubleClick, CallbackInfoReturnable<Boolean> callbackInfo) {
+    if (lumenTooltips$handleHoveredItem(getHoveredSlot(event.x(), event.y()), event)) {
+      callbackInfo.setReturnValue(true);
+    }
+  }
+
+  @Unique
+  private boolean lumenTooltips$handleHoveredItem(Slot slot, InputWithModifiers event) {
+    return slot != null
+        && !slot.getItem().isEmpty()
+        && getMenu().getCarried().isEmpty()
+        && (lumenTooltips$saveToItemEditor(slot, event)
+            || lumenTooltips$openItemEditor(slot, event)
+            || LumenContainerOpener.tryOpen(slot.getItem(), event));
   }
 
   @Redirect(method = "extractTooltip", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/screens/inventory/AbstractContainerScreen;getTooltipFromContainerItem(Lnet/minecraft/world/item/ItemStack;)Ljava/util/List;"))
@@ -89,7 +107,7 @@ public abstract class AbstractContainerScreenMixin<T extends AbstractContainerMe
       tooltip = new ArrayList<>(tooltip);
     }
     Minecraft minecraft = Minecraft.getInstance();
-    Slot inventorySlot = lumenTooltips$backingSlot();
+    Slot inventorySlot = lumenTooltips$backingSlot(this.hoveredSlot);
     String editKey = config.controls.itemEditorKey;
     if (config.modules.tooltip.showEditItemHint
         && minecraft.player != null
@@ -111,15 +129,17 @@ public abstract class AbstractContainerScreenMixin<T extends AbstractContainerMe
   }
 
   @Unique
-  private boolean lumenTooltips$saveToItemEditor(KeyEvent event) {
-    return !(this.getFocused() instanceof EditBox text && text.canConsumeInput())
-        && LumenItemEditor.trySaveToStorage(this.hoveredSlot.getItem(), event);
+  private boolean lumenTooltips$saveToItemEditor(Slot slot, InputWithModifiers event) {
+    return !(event instanceof KeyEvent
+                && this.getFocused() instanceof EditBox text
+                && text.canConsumeInput())
+        && LumenItemEditor.trySaveToStorage(slot.getItem(), event);
   }
 
   @Unique
-  private boolean lumenTooltips$openItemEditor(KeyEvent event) {
+  private boolean lumenTooltips$openItemEditor(Slot slot, InputWithModifiers event) {
     Minecraft minecraft = Minecraft.getInstance();
-    Slot inventorySlot = lumenTooltips$backingSlot();
+    Slot inventorySlot = lumenTooltips$backingSlot(slot);
     if (!LumenItemEditor.isAvailable()
         || minecraft.player == null
         || inventorySlot == null
@@ -132,9 +152,9 @@ public abstract class AbstractContainerScreenMixin<T extends AbstractContainerMe
   }
 
   @Unique
-  private Slot lumenTooltips$backingSlot() {
-    return this.hoveredSlot instanceof CreativeSlotWrapperAccessor wrapper
+  private Slot lumenTooltips$backingSlot(Slot slot) {
+    return slot instanceof CreativeSlotWrapperAccessor wrapper
         ? wrapper.lumenTooltips$getTarget()
-        : this.hoveredSlot;
+        : slot;
   }
 }

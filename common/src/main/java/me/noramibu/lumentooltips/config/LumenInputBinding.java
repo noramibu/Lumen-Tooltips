@@ -4,8 +4,8 @@ import com.mojang.blaze3d.platform.InputConstants;
 import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.input.InputWithModifiers;
 import net.minecraft.client.input.KeyEvent;
-import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import org.lwjgl.glfw.GLFW;
@@ -75,9 +75,9 @@ public final class LumenInputBinding {
     return name;
   }
 
-  public static boolean matches(String keyName, KeyEvent event) {
+  public static boolean matches(String keyName, InputWithModifiers event) {
     String[] keys = keyName.split("\\+");
-    InputConstants.Key pressed = InputConstants.getKey(event);
+    InputConstants.Key pressed = inputKey(event);
     if (keys.length == 0 || !parse(keys[keys.length - 1]).getName().equals(pressed.getName())) {
       return false;
     }
@@ -89,8 +89,8 @@ public final class LumenInputBinding {
     return true;
   }
 
-  public static boolean includes(String keyName, KeyEvent event) {
-    String released = InputConstants.getKey(event).getName();
+  public static boolean includes(String keyName, InputWithModifiers event) {
+    String released = inputKey(event).getName();
     for (String name : keyName.split("\\+")) {
       if (parse(name).getName().equals(released)) {
         return true;
@@ -99,13 +99,14 @@ public final class LumenInputBinding {
     return false;
   }
 
-  public static String fromEvent(KeyEvent event) {
-    return withModifiers(InputConstants.getKey(event), event.modifiers());
+  public static String fromEvent(InputWithModifiers event) {
+    return withModifiers(inputKey(event), event.modifiers());
   }
 
-  public static String fromEvent(MouseButtonEvent event) {
-    return withModifiers(
-        InputConstants.Type.MOUSE.getOrCreate(event.button()), event.modifiers());
+  private static InputConstants.Key inputKey(InputWithModifiers event) {
+    return event instanceof KeyEvent key
+        ? InputConstants.getKey(key)
+        : InputConstants.Type.MOUSE.getOrCreate(event.input());
   }
 
   public static boolean isModifier(KeyEvent event) {

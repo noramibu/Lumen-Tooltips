@@ -33,6 +33,7 @@ import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.item.alchemy.PotionContents;
 import net.minecraft.world.item.component.Consumable;
 import net.minecraft.world.item.component.SuspiciousStewEffects;
+import net.minecraft.world.item.component.TooltipDisplay;
 import net.minecraft.world.item.component.WrittenBookContent;
 import net.minecraft.world.item.consume_effects.ApplyStatusEffectsConsumeEffect;
 import net.minecraft.world.item.consume_effects.ConsumeEffect;
@@ -49,10 +50,15 @@ public final class LumenTooltipAppender {
         if (stack == null || stack.isEmpty()) {
             return;
         }
+        LumenConfig config = LumenConfigManager.current();
+        if (!flag.isCreative()
+                && stack.getOrDefault(DataComponents.TOOLTIP_DISPLAY, TooltipDisplay.DEFAULT).hideTooltip()
+                && !config.modules.tooltip.ignoreHideTooltip) {
+            return;
+        }
         if (LumenTooltipPreview.suppressContainerText(stack, flag)) {
             tooltip.removeIf(LumenTooltipAppender::isContainerSummary);
         }
-        LumenConfig config = LumenConfigManager.current();
         suppressPotionText(context, stack, tooltip);
         enhanceDurability(stack.getMaxDamage(), stack.getDamageValue(), tooltip, config);
         appendFood(context, stack, tooltip, flag, config);
