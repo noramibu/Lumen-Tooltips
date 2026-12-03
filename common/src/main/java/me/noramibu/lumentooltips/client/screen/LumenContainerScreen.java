@@ -5,6 +5,7 @@ import me.noramibu.lumentooltips.client.LumenItemEditor;
 import me.noramibu.lumentooltips.tooltip.preview.LumenContainerContents;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.ItemSlotMouseAction;
 import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.inventory.ContainerScreen;
@@ -45,6 +46,11 @@ public final class LumenContainerScreen extends ContainerScreen {
     }
 
     @Override
+    protected void addItemSlotMouseAction(ItemSlotMouseAction action) {
+        // This client-only menu must not send bundle actions to the real server menu.
+    }
+
+    @Override
     protected void init() {
         super.init();
         if (this.parent instanceof LumenContainerScreen) {
@@ -75,7 +81,13 @@ public final class LumenContainerScreen extends ContainerScreen {
 
     @Override
     public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
-        return this.backButton != null && this.backButton.mouseClicked(event, doubleClick);
+        if (this.backButton != null && this.backButton.mouseClicked(event, doubleClick)) {
+            return true;
+        }
+        return this.hoveredSlot != null
+                && isHovering(this.hoveredSlot.x, this.hoveredSlot.y, 16, 16, event.x(), event.y())
+                && (LumenItemEditor.trySaveToStorage(this.hoveredSlot.getItem(), event)
+                        || LumenContainerOpener.tryOpen(this.hoveredSlot.getItem(), event));
     }
 
     @Override

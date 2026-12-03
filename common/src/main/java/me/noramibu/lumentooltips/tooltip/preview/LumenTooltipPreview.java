@@ -80,12 +80,16 @@ public final class LumenTooltipPreview {
         Language language = Language.getInstance();
         boolean textFiltering = minecraft.isTextFilteringEnabled();
         long enderChestRevision = LumenEnderChestMemory.revision();
+        // Bundle equality omits selection; missing map data may arrive later.
         if (minecraft.level == cachedLevel
                 && language == cachedLanguage
                 && preview == cachedConfig
                 && textFiltering == cachedTextFiltering
                 && enderChestRevision == cachedEnderChestRevision
-                && ItemStack.isSameItemSameComponents(stack, cachedStack)) {
+                && ItemStack.isSameItemSameComponents(stack, cachedStack)
+                && stack.get(DataComponents.BUNDLE_CONTENTS)
+                        == cachedStack.get(DataComponents.BUNDLE_CONTENTS)
+                && (cachedPreview.isPresent() || !preview.maps || stack.get(DataComponents.MAP_ID) == null)) {
             return cachedPreview;
         }
         cachedLevel = minecraft.level;

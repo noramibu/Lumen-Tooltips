@@ -9,6 +9,7 @@ public final class LumenConfig {
     public ModuleConfig modules = new ModuleConfig();
 
     public static final class ControlConfig {
+        public boolean showConfigButton = true;
         public HoldMode detailsMode = HoldMode.KEY;
         public String detailsKey = LumenInputBinding.LEFT_SHIFT;
         public String itemEditorKey = LumenInputBinding.CONTROL_SPACE;

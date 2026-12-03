@@ -1,6 +1,7 @@
 package me.noramibu.lumentooltips.tooltip.preview;
 
 import com.mojang.logging.LogUtils;
+import java.util.Arrays;
 import java.util.Optional;
 import me.noramibu.lumentooltips.config.LumenConfig;
 import net.minecraft.client.Minecraft;
@@ -14,6 +15,7 @@ import net.minecraft.client.renderer.entity.state.DisplayEntityRenderState;
 import net.minecraft.client.renderer.entity.state.EntityRenderState;
 import net.minecraft.client.renderer.entity.state.ItemFrameRenderState;
 import net.minecraft.client.renderer.entity.state.LivingEntityRenderState;
+import net.minecraft.client.renderer.entity.state.PaintingRenderState;
 import net.minecraft.client.renderer.entity.state.TntRenderState;
 import net.minecraft.core.Direction;
 import net.minecraft.world.entity.AreaEffectCloud;
@@ -131,6 +133,11 @@ public final class LumenEntityTooltipComponent implements TooltipComponent, Clie
             fixDisplayOrientation(displayState, this.displayYaw, this.displayPitch);
             scale = this.entity instanceof Display.TextDisplay ? 24.0F : 36.0F;
             centerY = this.entity instanceof Display.TextDisplay ? 0.0F : 0.5F;
+        } else if (state instanceof PaintingRenderState paintingState && paintingState.variant != null) {
+            paintingState.direction = Direction.NORTH;
+            Arrays.fill(paintingState.lightCoordsPerBlock, 15728880);
+            scale = scaleFor(paintingState.variant.width(), paintingState.variant.height());
+            centerY = 0.0F;
         } else if (state instanceof ItemFrameRenderState itemFrameState) {
             itemFrameState.direction = Direction.NORTH;
             scale = scaleFor(state.boundingBoxWidth, state.boundingBoxHeight);

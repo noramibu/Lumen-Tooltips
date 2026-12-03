@@ -4,7 +4,6 @@ import java.util.List;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.inventory.tooltip.ClientTooltipComponent;
-import net.minecraft.client.gui.screens.inventory.tooltip.DefaultTooltipPositioner;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
@@ -13,6 +12,7 @@ import net.minecraft.util.CommonColors;
 import net.minecraft.world.inventory.tooltip.TooltipComponent;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.component.BundleContents;
+import org.joml.Vector2i;
 
 public final class LumenBundleTooltipComponent implements TooltipComponent, ClientTooltipComponent {
     private static final Identifier SLOT = Identifier.withDefaultNamespace("container/bundle/slot_background");
@@ -95,7 +95,13 @@ public final class LumenBundleTooltipComponent implements TooltipComponent, Clie
                 List.of(ClientTooltipComponent.create(name.getVisualOrderText())),
                 x + width / 2 - 12 - nameWidth / 2,
                 y - 37,
-                DefaultTooltipPositioner.INSTANCE,
+                (screenWidth, screenHeight, mouseX, mouseY, tooltipWidth, tooltipHeight) ->
+                        new Vector2i(
+                        Math.clamp(
+                                x + (width - tooltipWidth) / 2,
+                                4,
+                                Math.max(4, screenWidth - tooltipWidth - 4)),
+                        Math.max(4, y - 49)),
                 item.get(DataComponents.TOOLTIP_STYLE));
     }
 

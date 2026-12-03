@@ -28,6 +28,6 @@
     "fabric-api": "*"
   },
   "suggests": {
-    "itemeditor": ">=25"
+    "itemeditor": ">=26"
   }
 }
