@@ -53,7 +53,7 @@ Lumen Tooltips is a powerful client-side mod that enhances Minecraft's tooltips 
 ## Feature Categories
 
 ### Configuration
-- **In-Game Access**: Open with `/lumen` or the Lumen Tooltips button in Minecraft's settings.
+- **In-Game Access**: Open with `/lumen` or the Lumen Tooltips button in Minecraft's settings. Hide the button under **General → Show config button**; `/lumen` still opens the settings.
 - **Immediate Changes**: Options apply without a save button or restart.
 - **Easy Navigation**: Compact icon categories, option search, and collapsible advanced settings.
 - **Clear Changes**: Changed-value markers plus per-option and current-menu reset buttons.

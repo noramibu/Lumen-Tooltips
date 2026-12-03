@@ -30,8 +30,8 @@ import net.minecraft.world.level.block.state.properties.WoodType;
 final class LumenSignTooltipComponent implements TooltipComponent, ClientTooltipComponent {
     private static final float SIGN_TEXT_SCALE = 0.9765628F;
     private static final int SIGN_TEXTURE_WIDTH = 24;
-    private static final int SIGN_TEXTURE_HEIGHT = 12;
-    private static final int SIGN_TEXTURE_FILE_HEIGHT = 26;
+    private static final int SIGN_TEXTURE_HEIGHT = 26;
+    private static final int SIGN_BOARD_HEIGHT = 12;
     private static final float HANGING_SIZE = 72.0F;
     private static final float HANGING_TEXT_OFFSET = 49.0F;
     private static final int SIGN_LINE_HEIGHT = 10;
@@ -111,7 +111,7 @@ final class LumenSignTooltipComponent implements TooltipComponent, ClientTooltip
                     Identifier.withDefaultNamespace("textures/gui/hanging_signs/" + this.woodType.name() + ".png");
             int size = Math.min(previewWidth, previewHeight);
             int textureX = renderX + (previewWidth - size) / 2;
-            graphics.blit(RenderPipelines.GUI_TEXTURED, texture, textureX, y, 0, 0, size, size, 16, 16);
+            graphics.blit(RenderPipelines.GUI_TEXTURED, texture, textureX, y, 0, 0, size, size, 16, 16, 16, 16);
             float factor = size / HANGING_SIZE;
             drawText(
                     font,
@@ -124,8 +124,8 @@ final class LumenSignTooltipComponent implements TooltipComponent, ClientTooltip
             return;
         }
         Identifier texture = Identifier.withDefaultNamespace("textures/gui/signs/" + this.woodType.name() + ".png");
-        int signWidth = Math.min(previewWidth, previewHeight * 2);
-        int signHeight = signWidth / 2;
+        int signHeight = previewHeight;
+        int signWidth = Math.round(signHeight * (float) SIGN_TEXTURE_WIDTH / SIGN_TEXTURE_HEIGHT);
         int signX = renderX + (previewWidth - signWidth) / 2;
         int signY = y + (previewHeight - signHeight) / 2;
         graphics.blit(
@@ -140,13 +140,13 @@ final class LumenSignTooltipComponent implements TooltipComponent, ClientTooltip
                 SIGN_TEXTURE_WIDTH,
                 SIGN_TEXTURE_HEIGHT,
                 SIGN_TEXTURE_WIDTH,
-                SIGN_TEXTURE_FILE_HEIGHT);
+                SIGN_TEXTURE_HEIGHT);
         float factor = signWidth / 96.0F;
         drawText(
                 font,
                 graphics,
                 signX + signWidth / 2.0F,
-                signY + signHeight / 2.0F,
+                signY + signHeight * (SIGN_BOARD_HEIGHT / 2.0F) / SIGN_TEXTURE_HEIGHT,
                 SIGN_TEXT_SCALE * factor,
                 SIGN_LINE_HEIGHT,
                 SIGN_MAX_LINE_WIDTH);

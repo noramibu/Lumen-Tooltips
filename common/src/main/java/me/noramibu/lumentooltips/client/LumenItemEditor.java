@@ -11,7 +11,7 @@ import me.noramibu.lumentooltips.config.LumenConfigManager;
 import me.noramibu.lumentooltips.config.LumenInputBinding;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.input.KeyEvent;
+import net.minecraft.client.input.InputWithModifiers;
 import net.minecraft.network.chat.ClickEvent;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.HoverEvent;
@@ -37,7 +37,7 @@ public final class LumenItemEditor {
         return api != null;
     }
 
-    public static boolean trySaveToStorage(ItemStack stack, KeyEvent event) {
+    public static boolean trySaveToStorage(ItemStack stack, InputWithModifiers event) {
         LumenConfig.ItemEditorConfig config = LumenConfigManager.current().modules.itemEditor;
         return !LumenInputBinding.UNBOUND.equals(config.saveKey)
                 && LumenInputBinding.matches(config.saveKey, event)
@@ -71,7 +71,7 @@ public final class LumenItemEditor {
         return true;
     }
 
-    public static void keyReleased(KeyEvent event) {
+    public static void keyReleased(InputWithModifiers event) {
         if (SAVE_KEY_DOWN.get() && LumenInputBinding.includes(activeSaveKey, event)) {
             SAVE_KEY_DOWN.set(false);
             activeSaveKey = LumenInputBinding.UNBOUND;

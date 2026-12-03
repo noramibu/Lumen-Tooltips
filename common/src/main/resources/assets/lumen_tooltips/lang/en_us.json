@@ -1,4 +1,7 @@
 {
+  "screen.lumen_tooltips.config.general": "General",
+  "config.lumen_tooltips.controls.show_config_button": "Show config button",
+  "config.lumen_tooltips.controls.show_config_button.desc": "Shows the Lumen Tooltips button in Minecraft's Options screen. You can always open settings in-game with /lumen, even when this button is hidden.",
   "screen.lumen_tooltips.config.particle_general": "General Limits",
   "screen.lumen_tooltips.config.particle_guardians": "Elder Guardian Effects",
   "screen.lumen_tooltips.config.particle_explosions": "Explosion Emitters",

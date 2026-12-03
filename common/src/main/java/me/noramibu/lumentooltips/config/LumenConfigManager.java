@@ -22,7 +22,9 @@ public final class LumenConfigManager {
     private static final int CURRENT_SCHEMA_VERSION = 1;
     private static final Gson GSON = new GsonBuilder()
             .registerTypeAdapter(ContainerStacking.class, (JsonDeserializer<ContainerStacking>)
-                    (json, type, context) -> switch (json.getAsString().toLowerCase(Locale.ROOT)) {
+                    (json, type, context) -> switch (json.isJsonPrimitive()
+                            ? json.getAsString().toLowerCase(Locale.ROOT)
+                            : "") {
                         case "true", "on" -> ContainerStacking.ON;
                         case "on_plus", "on+" -> ContainerStacking.ON_PLUS;
                         default -> ContainerStacking.OFF;
