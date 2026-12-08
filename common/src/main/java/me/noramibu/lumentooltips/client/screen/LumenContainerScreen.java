@@ -1,19 +1,22 @@
 package me.noramibu.lumentooltips.client.screen;
 
 import com.mojang.blaze3d.platform.InputConstants;
+import java.util.ArrayList;
 import java.util.List;
 import me.noramibu.lumentooltips.client.LumenItemEditor;
 import me.noramibu.lumentooltips.tooltip.preview.LumenContainerContents;
 import net.minecraft.ChatFormatting;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.gui.ItemSlotMouseAction;
 import net.minecraft.client.gui.components.Tooltip;
+import net.minecraft.client.gui.components.inventory.SlotWidget;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.inventory.ContainerScreen;
 import net.minecraft.client.gui.screens.inventory.PageButton;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
+import net.minecraft.core.Holder;
 import net.minecraft.network.chat.Component;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
@@ -21,7 +24,9 @@ import net.minecraft.world.Container;
 import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.inventory.ChestMenu;
+import net.minecraft.world.inventory.ContainerInput;
 import net.minecraft.world.inventory.MenuType;
+import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import org.jspecify.annotations.Nullable;
@@ -46,8 +51,12 @@ public final class LumenContainerScreen extends ContainerScreen {
     }
 
     @Override
-    protected void addItemSlotMouseAction(ItemSlotMouseAction action) {
-        // This client-only menu must not send bundle actions to the real server menu.
+    protected void updateSlotWidgets() {
+        List<SlotWidget> widgets = new ArrayList<>();
+        for (Slot slot : this.menu.slots) {
+            widgets.add(new ReadOnlySlotWidget(slot, this.minecraft, this.imageWidth, this.leftPos, this.topPos));
+        }
+        setSlotWidgets(widgets);
     }
 
     @Override
@@ -61,7 +70,7 @@ public final class LumenContainerScreen extends ContainerScreen {
     }
 
     @Override
-    protected void extractLabels(GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
+    protected void extractLabels(GuiGraphicsExtractor graphics) {
         Component label = this.parent instanceof LumenContainerScreen
                 ? breadcrumbLabel(this.imageWidth - this.titleLabelX - 35)
                 : this.title;
@@ -84,10 +93,10 @@ public final class LumenContainerScreen extends ContainerScreen {
         if (this.backButton != null && this.backButton.mouseClicked(event, doubleClick)) {
             return true;
         }
-        return this.hoveredSlot != null
-                && isHovering(this.hoveredSlot.x, this.hoveredSlot.y, 16, 16, event.x(), event.y())
-                && (LumenItemEditor.trySaveToStorage(this.hoveredSlot.getItem(), event)
-                        || LumenContainerOpener.tryOpen(this.hoveredSlot.getItem(), event));
+        Slot slot = LumenContainerOpener.slotAt(this, event.x(), event.y());
+        return slot != null
+                && (LumenItemEditor.trySaveToStorage(slot.getItem(), event)
+                        || LumenContainerOpener.tryOpen(slot.getItem(), event));
     }
 
     @Override
@@ -96,9 +105,14 @@ public final class LumenContainerScreen extends ContainerScreen {
     }
 
     @Override
+    protected void slotClicked(@Nullable SlotWidget widget, int slotId, int button, ContainerInput input) {
+    }
+
+    @Override
     public boolean keyPressed(KeyEvent event) {
-        if (this.hoveredSlot != null) {
-            ItemStack stack = this.hoveredSlot.getItem();
+        Slot slot = LumenContainerOpener.hoveredSlot(this);
+        if (slot != null) {
+            ItemStack stack = slot.getItem();
             if (LumenItemEditor.trySaveToStorage(stack, event) || LumenContainerOpener.tryOpen(stack, event)) {
                 return true;
             }
@@ -117,7 +131,7 @@ public final class LumenContainerScreen extends ContainerScreen {
 
     @Override
     public void onClose() {
-        this.minecraft.getSoundManager().play(SimpleSoundInstance.forUI(closeSound(), 1.0F, 0.5F));
+        this.minecraft.getSoundManager().play(SimpleSoundInstance.forUI(Holder.direct(closeSound()), 1.0F, 0.5F));
         this.minecraft.gui.setScreen(this.parent);
     }
 
@@ -149,5 +163,19 @@ public final class LumenContainerScreen extends ContainerScreen {
             case 6 -> MenuType.GENERIC_9x6;
             default -> throw new IllegalArgumentException("Unsupported row count: " + rows);
         };
+    }
+
+    private static final class ReadOnlySlotWidget extends SlotWidget {
+        private ReadOnlySlotWidget(Slot slot, Minecraft minecraft, int width, int left, int top) {
+            super(slot, minecraft, width, left, top, SlotWidget.defaultTooltip(minecraft));
+        }
+
+        @Override
+        public boolean mouseScrolled(double x, double y, double scrollX, double scrollY) {
+            return false;
+        }
+
+        @Override
+        public void onStopHovering() {}
     }
 }

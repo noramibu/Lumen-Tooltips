@@ -19,7 +19,8 @@
     ]
   },
   "mixins": [
-    "lumen_tooltips.mixins.json"
+    "lumen_tooltips.mixins.json",
+    "lumen_tooltips.fabric.mixins.json"
   ],
   "depends": {
     "java": ">=${java_version}",

@@ -30,7 +30,7 @@ public abstract class ItemStackTooltipMixin {
             return display;
         }
         TooltipDisplay visible = config.ignoreHideTooltip && display.hideTooltip()
-                ? new TooltipDisplay(false, display.hiddenComponents())
+                ? new TooltipDisplay(display.splitLines(), false, display.hiddenComponents())
                 : display;
         for (DataComponentType<?> component : display.hiddenComponents()) {
             if (config.ignoredHiddenComponents.contains(

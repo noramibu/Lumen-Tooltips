@@ -113,7 +113,7 @@ public final class LumenTooltipPreview {
                 .or(() -> preview.signs ? createSignPreview(stack, preview) : Optional.empty())
                 .or(() -> createEnderChestPreview(stack, preview))
                 .or(() -> LumenEntityPreviewResolver.create(stack, preview)
-                        .flatMap(entity -> LumenEntityTooltipComponent.create(entity, preview)))
+                        .flatMap(entity -> LumenEntityTooltipComponent.create(stack, entity, preview)))
                 .or(() -> createContainerPreview(stack, preview))
                 .or(() -> createBundlePreview(stack, preview));
     }

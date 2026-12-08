@@ -6,8 +6,8 @@ import me.noramibu.lumentooltips.config.LumenConfig;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.screens.inventory.tooltip.ClientTooltipComponent;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.client.renderer.blockentity.AbstractSignRenderer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.component.DataComponents;
@@ -48,8 +48,10 @@ final class LumenSignTooltipComponent implements TooltipComponent, ClientTooltip
     private LumenSignTooltipComponent(SignBlock block, SignText text, LumenConfig.PreviewConfig config) {
         this.lines = text.getMessages(Minecraft.getInstance().isTextFilteringEnabled())
                 .toArray(Component[]::new);
-        this.textColor =
-                text.hasGlowingText() ? text.getColor().getTextColor() : AbstractSignRenderer.getDarkColor(text);
+        this.textColor = (text.hasGlowingText()
+                        ? AbstractSignRenderer.BRIGHT_TEXT_COLORS
+                        : AbstractSignRenderer.DARK_TEXT_COLORS)
+                .pick(text.getColor());
         this.config = config;
         this.woodType = SignBlock.getWoodType(block);
         this.hanging = block instanceof HangingSignBlock;
@@ -111,7 +113,7 @@ final class LumenSignTooltipComponent implements TooltipComponent, ClientTooltip
                     Identifier.withDefaultNamespace("textures/gui/hanging_signs/" + this.woodType.name() + ".png");
             int size = Math.min(previewWidth, previewHeight);
             int textureX = renderX + (previewWidth - size) / 2;
-            graphics.blit(RenderPipelines.GUI_TEXTURED, texture, textureX, y, 0, 0, size, size, 16, 16, 16, 16);
+            graphics.blit(GuiPipeline.TEXTURED, texture, textureX, y, 0, 0, size, size, 16, 16, 16, 16);
             float factor = size / HANGING_SIZE;
             drawText(
                     font,
@@ -129,7 +131,7 @@ final class LumenSignTooltipComponent implements TooltipComponent, ClientTooltip
         int signX = renderX + (previewWidth - signWidth) / 2;
         int signY = y + (previewHeight - signHeight) / 2;
         graphics.blit(
-                RenderPipelines.GUI_TEXTURED,
+                GuiPipeline.TEXTURED,
                 texture,
                 signX,
                 signY,

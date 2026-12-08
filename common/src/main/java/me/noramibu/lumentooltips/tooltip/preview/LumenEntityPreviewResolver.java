@@ -2,7 +2,6 @@ package me.noramibu.lumentooltips.tooltip.preview;
 
 import java.util.Optional;
 import me.noramibu.lumentooltips.config.LumenConfig;
-import me.noramibu.lumentooltips.mixin.EntityAccessor;
 import me.noramibu.lumentooltips.mixin.MobBucketItemAccessor;
 import net.minecraft.client.Minecraft;
 import net.minecraft.core.component.DataComponents;
@@ -87,7 +86,7 @@ final class LumenEntityPreviewResolver {
     }
 
     private static Optional<Entity> createSpawnEggEntity(ItemStack stack, Level level) {
-        EntityType<?> type = SpawnEggItem.getType(stack);
+        EntityType<?> type = TypedEntityData.getType(stack);
         if (type == null) {
             return Optional.empty();
         }
@@ -137,7 +136,6 @@ final class LumenEntityPreviewResolver {
                 mob.applyComponentsFromItemStack(stack);
                 bucketable.loadFromBucketTag(entityData.copyTag());
                 bucketable.setFromBucket(true);
-                ((EntityAccessor) mob).lumenTooltips$setInWater(true);
             } catch (RuntimeException ignored) {
                 return Optional.empty();
             }

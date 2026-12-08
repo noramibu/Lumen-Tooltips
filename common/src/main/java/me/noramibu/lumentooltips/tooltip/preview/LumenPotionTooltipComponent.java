@@ -7,9 +7,9 @@ import me.noramibu.lumentooltips.config.LumenConfig;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.Hud;
 import net.minecraft.client.gui.screens.inventory.tooltip.ClientTooltipComponent;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.locale.Language;
 import net.minecraft.network.chat.CommonComponents;
@@ -74,7 +74,7 @@ final class LumenPotionTooltipComponent implements TooltipComponent, ClientToolt
         int rowY = y + padding();
         for (MobEffectInstance effect : this.effects) {
             graphics.blitSprite(
-                    RenderPipelines.GUI_TEXTURED,
+                    GuiPipeline.TEXTURED,
                     Hud.getMobEffectSprite(effect.getEffect()),
                     x + padding(),
                     rowY + (rowHeight() - ICON_SIZE) / 2,

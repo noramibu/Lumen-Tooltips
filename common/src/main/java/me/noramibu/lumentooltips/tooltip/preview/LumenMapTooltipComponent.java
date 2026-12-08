@@ -5,8 +5,8 @@ import me.noramibu.lumentooltips.config.LumenConfig;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.screens.inventory.tooltip.ClientTooltipComponent;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.client.renderer.state.MapRenderState;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.resources.Identifier;
@@ -58,7 +58,7 @@ final class LumenMapTooltipComponent implements TooltipComponent, ClientTooltipC
         int padding = padding();
         int size = size();
         graphics.blit(
-                RenderPipelines.GUI_TEXTURED, MAP_BACKGROUND, x + padding, y + padding, 0, 0, size, size, size, size);
+                GuiPipeline.TEXTURED, MAP_BACKGROUND, x + padding, y + padding, 0, 0, size, size, size, size);
         float scale = size / 128.0F;
         graphics.pose().pushMatrix();
         graphics.pose().translate(x + padding, y + padding);

@@ -8,8 +8,8 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.screens.inventory.tooltip.ClientTooltipComponent;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
@@ -86,7 +86,7 @@ record LumenBookTooltipComponent(
         pose.pushMatrix();
         pose.translate(x, y);
         pose.scale(scale(), scale());
-        graphics.blit(RenderPipelines.GUI_TEXTURED, BACKGROUND, 0, 0, 0, 0, 128, 128, 179, 179);
+        graphics.blit(GuiPipeline.TEXTURED, BACKGROUND, 0, 0, 0, 0, 128, 128, 179, 179);
         pose.translate(26, 12);
         pose.scale(0.7f, 0.7f);
         int lineY = 0;

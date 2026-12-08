@@ -220,7 +220,7 @@
   "config.lumen_tooltips.modules.tooltip.show_save_item_hint": "Save item hint",
   "config.lumen_tooltips.modules.tooltip.show_save_item_hint.desc": "Shows the Item Editor storage shortcut in container item tooltips.",
   "config.lumen_tooltips.modules.tooltip.max_width": "Max tooltip width",
-  "config.lumen_tooltips.modules.tooltip.max_width.desc": "Auto uses the current GUI-scaled screen width. Explicit values may exceed the screen width.",
+  "config.lumen_tooltips.modules.tooltip.max_width.desc": "Auto uses the vanilla wrapping width where available and adjusts to the GUI-scaled screen. Explicit values may exceed the screen width.",
   "config.lumen_tooltips.modules.tooltip.scroll_step": "Scroll step",
   "config.lumen_tooltips.modules.tooltip.scroll_step.desc": "Controls how many pixels each mouse wheel step moves a long tooltip.",
   "config.lumen_tooltips.modules.tooltip_flags.ignore_hide_tooltip": "Ignore hide tooltip",

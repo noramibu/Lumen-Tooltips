@@ -7,9 +7,9 @@ import me.noramibu.lumentooltips.config.LumenConfig;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.render.TextureSetup;
 import net.minecraft.client.gui.screens.inventory.tooltip.ClientTooltipComponent;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.client.renderer.blockentity.AbstractEndPortalRenderer;
 import net.minecraft.client.renderer.entity.state.DisplayEntityRenderState;
 import net.minecraft.client.renderer.entity.state.EntityRenderState;
@@ -17,8 +17,10 @@ import net.minecraft.client.renderer.entity.state.ItemFrameRenderState;
 import net.minecraft.client.renderer.entity.state.LivingEntityRenderState;
 import net.minecraft.client.renderer.entity.state.PaintingRenderState;
 import net.minecraft.client.renderer.entity.state.TntRenderState;
+import net.minecraft.client.renderer.pipeline.RenderPipelines;
 import net.minecraft.core.Direction;
 import net.minecraft.world.entity.AreaEffectCloud;
+import net.minecraft.world.entity.Bucketable;
 import net.minecraft.world.entity.Display;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.animal.equine.AbstractHorse;
@@ -26,6 +28,8 @@ import net.minecraft.world.entity.decoration.ItemFrame;
 import net.minecraft.world.entity.item.FallingBlockEntity;
 import net.minecraft.world.entity.item.PrimedTnt;
 import net.minecraft.world.inventory.tooltip.TooltipComponent;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.MobBucketItem;
 import net.minecraft.world.level.block.Blocks;
 import org.joml.Quaternionf;
 import org.joml.Vector3f;
@@ -38,8 +42,11 @@ public final class LumenEntityTooltipComponent implements TooltipComponent, Clie
     private static final float HORSE_MODEL_MARGIN = 0.7F;
     private static final float HORSE_CENTER_Y_OFFSET = 0.3F;
     private static final float ANIMATION_SPEED = 0.5F;
+    private static final GuiPipeline END_GATEWAY =
+            GuiPipeline.of(() -> RenderPipelines.endPortal(new RenderPipelines.EndPortalParameters(true, true)));
 
     private final Entity entity;
+    private final boolean fromMobBucket;
     private final int displayYaw;
     private final int displayPitch;
     private final int width;
@@ -47,8 +54,9 @@ public final class LumenEntityTooltipComponent implements TooltipComponent, Clie
     private final boolean reducedMotion;
     private boolean renderFailed;
 
-    private LumenEntityTooltipComponent(Entity entity, LumenConfig.PreviewConfig config) {
+    private LumenEntityTooltipComponent(ItemStack stack, Entity entity, LumenConfig.PreviewConfig config) {
         this.entity = entity;
+        this.fromMobBucket = entity instanceof Bucketable && stack.getItem() instanceof MobBucketItem;
         this.displayYaw = config.displayYaw;
         this.displayPitch = config.displayPitch;
         this.width = LumenPreviewStyle.entityWidth(config);
@@ -56,7 +64,7 @@ public final class LumenEntityTooltipComponent implements TooltipComponent, Clie
         this.reducedMotion = config.reducedMotion;
     }
 
-    static Optional<TooltipComponent> create(Entity entity, LumenConfig.PreviewConfig config) {
+    static Optional<TooltipComponent> create(ItemStack stack, Entity entity, LumenConfig.PreviewConfig config) {
         if (entity instanceof AreaEffectCloud cloud) {
             return config.areaEffectClouds
                     ? Optional.of(new LumenAreaEffectCloudTooltipComponent(cloud, config))
@@ -64,7 +72,7 @@ public final class LumenEntityTooltipComponent implements TooltipComponent, Clie
         }
         return entity instanceof Display && !config.displayEntities || entity instanceof ItemFrame && !config.itemFrames
                 ? Optional.empty()
-                : Optional.of(new LumenEntityTooltipComponent(entity, config));
+                : Optional.of(new LumenEntityTooltipComponent(stack, entity, config));
     }
 
     @Override
@@ -117,6 +125,7 @@ public final class LumenEntityTooltipComponent implements TooltipComponent, Clie
         float scale;
         float centerY;
         if (state instanceof LivingEntityRenderState livingState) {
+            livingState.isInWater |= this.fromMobBucket;
             livingState.bodyRot = animation * 3.0F % 360.0F;
             livingState.yRot = 0.0F;
             livingState.xRot = 0.0F;
@@ -171,9 +180,8 @@ public final class LumenEntityTooltipComponent implements TooltipComponent, Clie
         var portal = textures.getTexture(AbstractEndPortalRenderer.END_PORTAL_LOCATION);
         int inset = PADDING;
         graphics.fill(
-                block == Blocks.END_GATEWAY ? RenderPipelines.END_GATEWAY : RenderPipelines.END_PORTAL,
-                TextureSetup.doubleTexture(
-                        sky.getTextureView(), sky.getSampler(), portal.getTextureView(), portal.getSampler()),
+                block == Blocks.END_GATEWAY ? END_GATEWAY : GuiPipeline.END_PORTAL,
+                TextureSetup.doubleTexture(sky.textureView(), sky.sampler(), portal.textureView(), portal.sampler()),
                 x + inset,
                 y + inset,
                 x + this.width - inset,

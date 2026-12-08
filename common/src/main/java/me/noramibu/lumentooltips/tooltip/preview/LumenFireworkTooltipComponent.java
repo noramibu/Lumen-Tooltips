@@ -185,7 +185,7 @@ record LumenFireworkTooltipComponent(
         if (age < 4.0F) {
             float flashSize = 3.55F * Mth.sin((age + 1.0F) * 0.25F * (float) Math.PI);
             int radius = Math.max(1, Math.round(Math.abs(flashSize)));
-            int flashAlpha = Math.round(255 * Mth.clamp(0.6F - age * 0.125F, 0.0F, 1.0F));
+            int flashAlpha = Math.round(255 * Math.clamp(0.6F - age * 0.125F, 0.0F, 1.0F));
             graphics.fill(
                     centerX - radius,
                     centerY - radius,

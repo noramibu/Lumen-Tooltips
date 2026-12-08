@@ -4,7 +4,10 @@ import me.noramibu.lumentooltips.LumenTooltips;
 import me.noramibu.lumentooltips.client.screen.LumenConfigScreen;
 import me.noramibu.lumentooltips.config.LumenConfigManager;
 import me.noramibu.lumentooltips.tooltip.LumenItemStatistics;
+import me.noramibu.lumentooltips.tooltip.LumenTextGuard;
+import me.noramibu.lumentooltips.tooltip.layout.LumenTooltipLayout;
 import net.minecraft.core.component.DataComponents;
+import net.minecraft.network.chat.Component;
 import net.minecraft.world.level.block.Block;
 import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.SubscribeEvent;
@@ -49,17 +52,25 @@ public final class NeoForgeLumenTooltips {
     }
 
     @SubscribeEvent(priority = EventPriority.LOWEST)
-    public void removeAppleSkinFoodTooltip(RenderTooltipEvent.GatherComponents event) {
+    public void prepareTooltip(RenderTooltipEvent.GatherComponents event) {
+        var elements = event.getTooltipElements();
+        elements.replaceAll(element -> element.mapLeft(
+                text -> text instanceof Component component ? LumenTextGuard.protectTooltip(component) : text));
+        if (LumenTooltipLayout.shouldWrap(event.getItemStack())) {
+            int width = LumenTooltipLayout.maxTextWidth(event.getScreenWidth(), Integer.MAX_VALUE);
+            int eventWidth = event.getMaxWidth();
+            event.setMaxWidth(eventWidth > 0 ? Math.min(width, eventWidth) : width);
+        }
+
         var food = LumenConfigManager.current().modules.food;
         if (!food.enabled
                 || !(food.showHunger || food.showSaturation)
                 || event.getItemStack().get(DataComponents.FOOD) == null) {
             return;
         }
-        event.getTooltipElements()
-                .removeIf(element -> element.map(text -> false, component -> component
-                        .getClass()
-                        .getName()
-                        .equals("squeek.appleskin.client.TooltipOverlayHandler$FoodTooltip")));
+        elements.removeIf(element -> element.map(text -> false, component -> component
+                .getClass()
+                .getName()
+                .equals("squeek.appleskin.client.TooltipOverlayHandler$FoodTooltip")));
     }
 }

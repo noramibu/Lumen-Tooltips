@@ -193,8 +193,8 @@ public final class LumenConfigScreen extends Screen {
     }
 
     @Override
-    public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float tickDelta) {
-        super.extractRenderState(graphics, mouseX, mouseY, tickDelta);
+    public void extractRenderState(GuiGraphicsExtractor graphics) {
+        super.extractRenderState(graphics);
         Component sectionTitle = this.selectedCategory == null && !this.searching
                 ? Component.translatable("screen.lumen_tooltips.config.categories")
                 : this.searching
@@ -222,7 +222,7 @@ public final class LumenConfigScreen extends Screen {
         }
         for (OptionWidget option : this.optionWidgets) {
             if (option.control.isHovered()) {
-                renderPreviewTooltips(graphics, option, mouseX, mouseY);
+                renderPreviewTooltips(graphics, option, graphics.mouseX(), graphics.mouseY());
                 break;
             }
         }
@@ -560,7 +560,7 @@ public final class LumenConfigScreen extends Screen {
                 mouseY,
                 (screenWidth, screenHeight, anchorX, anchorY, width, height) -> new Vector2i(x, y),
                 null,
-                true);
+                1);
     }
 
     private List<ClientTooltipComponent> previewLines(

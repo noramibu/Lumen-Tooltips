@@ -14,7 +14,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 @Mixin(TranslatableContents.class)
 public abstract class TranslatableContentsMixin {
     @ModifyVariable(
-            method = "visit(Lnet/minecraft/network/chat/FormattedText$ContentConsumer;)Ljava/util/Optional;",
+            method = "visitUnbounded(Lnet/minecraft/network/chat/FormattedText$ContentConsumer;)Ljava/util/Optional;",
             at = @At("HEAD"),
             argsOnly = true,
             order = 900)
@@ -24,7 +24,7 @@ public abstract class TranslatableContentsMixin {
 
     @ModifyVariable(
             method =
-                    "visit(Lnet/minecraft/network/chat/FormattedText$StyledContentConsumer;Lnet/minecraft/network/chat/Style;)Ljava/util/Optional;",
+                    "visitUnbounded(Lnet/minecraft/network/chat/FormattedText$StyledContentConsumer;Lnet/minecraft/network/chat/Style;)Ljava/util/Optional;",
             at = @At("HEAD"),
             argsOnly = true,
             order = 900)
@@ -34,7 +34,7 @@ public abstract class TranslatableContentsMixin {
     }
 
     @Inject(
-            method = "visit(Lnet/minecraft/network/chat/FormattedText$ContentConsumer;)Ljava/util/Optional;",
+            method = "visitUnbounded(Lnet/minecraft/network/chat/FormattedText$ContentConsumer;)Ljava/util/Optional;",
             at = @At("HEAD"),
             cancellable = true)
     private <T> void lumenTooltips$limitPlainText(
@@ -46,7 +46,7 @@ public abstract class TranslatableContentsMixin {
 
     @Inject(
             method =
-                    "visit(Lnet/minecraft/network/chat/FormattedText$StyledContentConsumer;Lnet/minecraft/network/chat/Style;)Ljava/util/Optional;",
+                    "visitUnbounded(Lnet/minecraft/network/chat/FormattedText$StyledContentConsumer;Lnet/minecraft/network/chat/Style;)Ljava/util/Optional;",
             at = @At("HEAD"),
             cancellable = true)
     private <T> void lumenTooltips$limitStyledText(
@@ -59,7 +59,7 @@ public abstract class TranslatableContentsMixin {
     }
 
     @Inject(
-            method = "visit(Lnet/minecraft/network/chat/FormattedText$ContentConsumer;)Ljava/util/Optional;",
+            method = "visitUnbounded(Lnet/minecraft/network/chat/FormattedText$ContentConsumer;)Ljava/util/Optional;",
             at = @At("RETURN"))
     private <T> void lumenTooltips$finishPlainText(
             FormattedText.ContentConsumer<T> output, CallbackInfoReturnable<Optional<T>> callbackInfo) {
@@ -68,7 +68,7 @@ public abstract class TranslatableContentsMixin {
 
     @Inject(
             method =
-                    "visit(Lnet/minecraft/network/chat/FormattedText$StyledContentConsumer;Lnet/minecraft/network/chat/Style;)Ljava/util/Optional;",
+                    "visitUnbounded(Lnet/minecraft/network/chat/FormattedText$StyledContentConsumer;Lnet/minecraft/network/chat/Style;)Ljava/util/Optional;",
             at = @At("RETURN"))
     private <T> void lumenTooltips$finishStyledText(
             FormattedText.StyledContentConsumer<T> output,

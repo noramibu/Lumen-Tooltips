@@ -14,6 +14,9 @@ displayTest="IGNORE_SERVER_VERSION"
 [[mixins]]
 config="lumen_tooltips.mixins.json"
 
+[[mixins]]
+config="lumen_tooltips.neoforge.mixins.json"
+
 [[dependencies.${mod_id}]]
 modId="neoforge"
 type="required"

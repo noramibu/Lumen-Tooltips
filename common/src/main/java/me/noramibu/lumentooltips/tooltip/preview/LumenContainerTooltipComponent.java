@@ -3,8 +3,8 @@ package me.noramibu.lumentooltips.tooltip.preview;
 import me.noramibu.lumentooltips.config.LumenConfig;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.screens.inventory.tooltip.ClientTooltipComponent;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.locale.Language;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
@@ -116,9 +116,9 @@ public final class LumenContainerTooltipComponent implements TooltipComponent, C
 
     private void drawStrip(GuiGraphicsExtractor graphics, int x, int y, int sourceY, int height, int tint) {
         int contentWidth = this.columns * SLOT_SIZE;
-        graphics.blit(RenderPipelines.GUI_TEXTURED, TEXTURE, x, y, 0, sourceY, BORDER, height, 256, 256, tint);
+        graphics.blit(GuiPipeline.TEXTURED, TEXTURE, x, y, 0, sourceY, BORDER, height, 256, 256, tint);
         graphics.blit(
-                RenderPipelines.GUI_TEXTURED,
+                GuiPipeline.TEXTURED,
                 TEXTURE,
                 x + BORDER,
                 y,
@@ -130,7 +130,7 @@ public final class LumenContainerTooltipComponent implements TooltipComponent, C
                 256,
                 tint);
         graphics.blit(
-                RenderPipelines.GUI_TEXTURED,
+                GuiPipeline.TEXTURED,
                 TEXTURE,
                 x + BORDER + contentWidth,
                 y,

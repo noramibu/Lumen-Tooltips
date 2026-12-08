@@ -46,7 +46,7 @@ public final class LumenTextGuard {
 
     public static boolean inspect(Component component, Object output) {
         InspectionConsumer inspection = new InspectionConsumer();
-        component.visit(inspection, Style.EMPTY);
+        component.visitUnbounded(inspection, Style.EMPTY);
         if (inspection.budget().blocked && output instanceof GuardedConsumer guarded) {
             guarded.budget().translationFailure = inspection.budget().translationFailure;
         }
@@ -56,7 +56,7 @@ public final class LumenTextGuard {
     public static Component protect(Component component) {
         if (!enabled()) return component;
         InspectionConsumer inspection = new InspectionConsumer();
-        component.visit(inspection, Style.EMPTY);
+        component.visitUnbounded(inspection, Style.EMPTY);
         return inspection.budget().blocked
                 ? Component.literal(warningText(inspection.budget())).withStyle(warningStyle(component.getStyle()))
                 : component;
@@ -66,6 +66,10 @@ public final class LumenTextGuard {
         return !enabled() || globalEnabled()
                 ? tooltip
                 : tooltip.stream().map(LumenTextGuard::protect).toList();
+    }
+
+    public static Component protectTooltip(Component line) {
+        return globalEnabled() ? line : protect(line);
     }
 
     public static boolean enterTranslation(Object output) {

@@ -7,10 +7,10 @@ import me.noramibu.lumentooltips.mixin.SingleQuadParticleAccessor;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.screens.inventory.tooltip.ClientTooltipComponent;
 import net.minecraft.client.particle.Particle;
 import net.minecraft.client.particle.SingleQuadParticle;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.particles.ColorParticleOption;
@@ -86,7 +86,7 @@ final class LumenAreaEffectCloudTooltipComponent implements TooltipComponent, Cl
                 graphics.fill(particleX, particleY, particleX + 2, particleY + 2, particleColor);
             } else {
                 graphics.blitSprite(
-                        RenderPipelines.GUI_TEXTURED,
+                        GuiPipeline.TEXTURED,
                         sprite,
                         particleX - particleSize / 2,
                         particleY - particleSize / 2,

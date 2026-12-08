@@ -2,7 +2,7 @@ package me.noramibu.lumentooltips.tooltip.preview;
 
 import me.noramibu.lumentooltips.config.LumenConfig;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.resources.Identifier;
 import org.jspecify.annotations.Nullable;
 
@@ -47,8 +47,8 @@ final class LumenPreviewStyle {
     static void drawPanel(
             GuiGraphicsExtractor graphics, int x, int y, int width, int height, @Nullable Identifier style) {
         graphics.blitSprite(
-                RenderPipelines.GUI_TEXTURED, sprite(style, "_background", BACKGROUND), x, y, width, height);
-        graphics.blitSprite(RenderPipelines.GUI_TEXTURED, sprite(style, "_frame", FRAME), x, y, width, height);
+                GuiPipeline.TEXTURED, sprite(style, "_background", BACKGROUND), x, y, width, height);
+        graphics.blitSprite(GuiPipeline.TEXTURED, sprite(style, "_frame", FRAME), x, y, width, height);
     }
 
     static int blend(int base, int tint, int percent) {

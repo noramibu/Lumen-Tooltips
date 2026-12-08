@@ -10,14 +10,14 @@ import me.noramibu.lumentooltips.config.SaveMode;
 import me.noramibu.lumentooltips.service.LumenUsageReporter;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.multiplayer.ClientSuggestionProvider;
+import net.minecraft.commands.suggestions.SuggestionContext;
 
 public final class LumenClientCommand {
     private static final String USAGE_KEY = "command.lumen_tooltips.error.usage";
 
     private LumenClientCommand() {}
 
-    public static void register(CommandDispatcher<ClientSuggestionProvider> dispatcher) {
+    public static void register(CommandDispatcher<SuggestionContext> dispatcher) {
         registerAlias(dispatcher, "lumen");
         registerAlias(dispatcher, "tooltips");
     }
@@ -54,13 +54,13 @@ public final class LumenClientCommand {
         LumenUsageReporter.logStatus();
     }
 
-    private static void registerAlias(CommandDispatcher<ClientSuggestionProvider> dispatcher, String alias) {
+    private static void registerAlias(CommandDispatcher<SuggestionContext> dispatcher, String alias) {
         dispatcher.register(
                 command(alias).then(command("config")).then(command("reload")).then(command("statistics")));
     }
 
-    private static LiteralArgumentBuilder<ClientSuggestionProvider> command(String name) {
-        return LiteralArgumentBuilder.<ClientSuggestionProvider>literal(name).executes(context -> 1);
+    private static LiteralArgumentBuilder<SuggestionContext> command(String name) {
+        return LiteralArgumentBuilder.<SuggestionContext>literal(name).executes(context -> 1);
     }
 
     private static void feedback(String key) {

@@ -3,6 +3,7 @@ package me.noramibu.lumentooltips.tooltip.preview;
 import java.util.List;
 import java.util.Optional;
 import net.minecraft.core.component.DataComponents;
+import net.minecraft.util.CommonColors;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.component.BundleContents;
@@ -56,7 +57,7 @@ public final class LumenContainerContents {
         if (stack.getItem() instanceof BlockItem blockItem
                 && blockItem.getBlock() instanceof ShulkerBoxBlock shulkerBoxBlock
                 && shulkerBoxBlock.getColor() != null) {
-            return 0xFF000000 | shulkerBoxBlock.getColor().getTextureDiffuseColor();
+            return CommonColors.TEXTURE_TINT_COLORS.pick(shulkerBoxBlock.getColor());
         }
         return 0xFFC8C8C8;
     }

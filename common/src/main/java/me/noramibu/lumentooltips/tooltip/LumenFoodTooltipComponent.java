@@ -3,8 +3,8 @@ package me.noramibu.lumentooltips.tooltip;
 import java.util.List;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.screens.inventory.tooltip.ClientTooltipComponent;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.ComponentContents;
 import net.minecraft.network.chat.Style;
@@ -105,11 +105,11 @@ public final class LumenFoodTooltipComponent implements Component, FormattedChar
         int x = startX + (this.hungerIcons - 1) * 9;
         int hunger = Math.abs(this.hunger);
         for (int value = 0; value < this.hungerIcons * 2; value += 2) {
-            graphics.blitSprite(RenderPipelines.GUI_TEXTURED, this.rotten ? FOOD_EMPTY_HUNGER : FOOD_EMPTY, x, y, 9, 9);
+            graphics.blitSprite(GuiPipeline.TEXTURED, this.rotten ? FOOD_EMPTY_HUNGER : FOOD_EMPTY, x, y, 9, 9);
             if (hunger > value) {
                 boolean half = hunger - 1 == value;
                 graphics.blitSprite(
-                        RenderPipelines.GUI_TEXTURED,
+                        GuiPipeline.TEXTURED,
                         this.rotten ? half ? FOOD_HALF_HUNGER : FOOD_FULL_HUNGER : half ? FOOD_HALF : FOOD_FULL,
                         x,
                         y,
@@ -129,7 +129,7 @@ public final class LumenFoodTooltipComponent implements Component, FormattedChar
             int textureX = saturationTextureX(iconValue);
             int color = saturation <= value ? 0x80FFFFFF : 0xFFFFFFFF;
             graphics.blit(
-                    RenderPipelines.GUI_TEXTURED,
+                    GuiPipeline.TEXTURED,
                     ICONS,
                     x,
                     y,

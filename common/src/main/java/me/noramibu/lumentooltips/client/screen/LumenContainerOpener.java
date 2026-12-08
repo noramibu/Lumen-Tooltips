@@ -6,13 +6,17 @@ import me.noramibu.lumentooltips.config.LumenInputBinding;
 import me.noramibu.lumentooltips.tooltip.preview.LumenContainerContents;
 import me.noramibu.lumentooltips.tooltip.preview.LumenEnderChestMemory;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.components.inventory.SlotGroup;
+import net.minecraft.client.gui.components.inventory.SlotWidget;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.inventory.BookViewScreen;
 import net.minecraft.client.input.InputWithModifiers;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.world.entity.player.Inventory;
+import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import org.jspecify.annotations.Nullable;
 
 public final class LumenContainerOpener {
     private LumenContainerOpener() {}
@@ -22,6 +26,31 @@ public final class LumenContainerOpener {
         return previewConfig.enabled
                 && LumenInputBinding.matches(previewConfig.openKey, event)
                 && (previewConfig.openContainers && open(stack) || previewConfig.openBooks && openBook(stack));
+    }
+
+    public static @Nullable Slot hoveredSlot(Screen screen) {
+        Minecraft minecraft = Minecraft.getInstance();
+        return slotAt(
+                screen,
+                minecraft.mouseHandler.getScaledXPos(minecraft.getWindow()),
+                minecraft.mouseHandler.getScaledYPos(minecraft.getWindow()));
+    }
+
+    public static @Nullable Slot slotAt(Screen screen, double x, double y) {
+        for (var child : screen.children()) {
+            if (child instanceof SlotGroup group) {
+                for (SlotWidget widget : group.children()) {
+                    if (widget.isActive()
+                            && x >= widget.getX()
+                            && x < widget.getRight()
+                            && y >= widget.getY()
+                            && y < widget.getBottom()) {
+                        return widget.slot();
+                    }
+                }
+            }
+        }
+        return null;
     }
 
     public static boolean isBook(ItemStack stack) {

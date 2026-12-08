@@ -1,0 +1,10 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "me.noramibu.lumentooltips.neoforge.mixin",
+  "compatibilityLevel": "JAVA_25",
+  "client": ["ClientHooksTooltipMixin"],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

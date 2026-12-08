@@ -3,8 +3,8 @@ package me.noramibu.lumentooltips.tooltip.preview;
 import java.util.List;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.screens.inventory.tooltip.ClientTooltipComponent;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
@@ -71,12 +71,12 @@ public final class LumenBundleTooltipComponent implements TooltipComponent, Clie
             int slotY = y + PADDING + index / COLUMNS * SLOT_SIZE;
             boolean selected = index == this.selectedIndex;
             graphics.blitSprite(
-                    RenderPipelines.GUI_TEXTURED, selected ? SELECTED_BACK : SLOT, slotX, slotY, SLOT_SIZE, SLOT_SIZE);
+                    GuiPipeline.TEXTURED, selected ? SELECTED_BACK : SLOT, slotX, slotY, SLOT_SIZE, SLOT_SIZE);
             int itemOffset = 4;
             graphics.item(item, slotX + itemOffset, slotY + itemOffset, 0);
             graphics.itemDecorations(font, item, slotX + itemOffset, slotY + itemOffset);
             if (selected) {
-                graphics.blitSprite(RenderPipelines.GUI_TEXTURED, SELECTED_FRONT, slotX, slotY, SLOT_SIZE, SLOT_SIZE);
+                graphics.blitSprite(GuiPipeline.TEXTURED, SELECTED_FRONT, slotX, slotY, SLOT_SIZE, SLOT_SIZE);
             }
         }
         drawSelectedItemTooltip(font, graphics, x, y, width);
@@ -103,15 +103,15 @@ public final class LumenBundleTooltipComponent implements TooltipComponent, Clie
                                 Math.max(4, screenWidth - tooltipWidth - 4)),
                         Math.max(4, y - 49)),
                 item.get(DataComponents.TOOLTIP_STYLE),
-                true);
+                1);
     }
 
     private void drawProgressBar(Font font, GuiGraphicsExtractor graphics, int x, int y) {
         float fullness = Math.clamp(this.fullness, 0.0F, 1.0F);
         int fillWidth = Math.round(fullness * BAR_WIDTH);
         graphics.blitSprite(
-                RenderPipelines.GUI_TEXTURED, fullness >= 1.0F ? BAR_FULL : BAR_FILL, x + 1, y, fillWidth, BAR_HEIGHT);
-        graphics.blitSprite(RenderPipelines.GUI_TEXTURED, BAR_BORDER, x, y, BAR_WIDTH, BAR_HEIGHT);
+                GuiPipeline.TEXTURED, fullness >= 1.0F ? BAR_FULL : BAR_FILL, x + 1, y, fillWidth, BAR_HEIGHT);
+        graphics.blitSprite(GuiPipeline.TEXTURED, BAR_BORDER, x, y, BAR_WIDTH, BAR_HEIGHT);
         Component label = fullness >= 1.0F ? BUNDLE_FULL : Component.literal(Math.round(fullness * 100.0F) + "%");
         graphics.centeredText(font, label, x + BAR_WIDTH / 2, y + 3, CommonColors.WHITE);
     }

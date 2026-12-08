@@ -5,8 +5,12 @@ import java.util.List;
 import me.noramibu.lumentooltips.config.LumenConfig;
 import me.noramibu.lumentooltips.config.LumenConfigManager;
 import net.minecraft.client.gui.Font;
+import net.minecraft.client.gui.screens.inventory.tooltip.ClientTooltipComponent;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.FormattedCharSequence;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.component.TooltipDisplay;
 import org.joml.Vector2i;
 import org.joml.Vector2ic;
 import org.jspecify.annotations.Nullable;
@@ -28,11 +32,15 @@ public final class LumenTooltipLayout {
 
     private LumenTooltipLayout() {}
 
+    public static boolean shouldWrap(ItemStack stack) {
+        return stack.getOrDefault(DataComponents.TOOLTIP_DISPLAY, TooltipDisplay.DEFAULT).splitLines();
+    }
+
     public static @Nullable List<FormattedCharSequence> wrapTextIfNeeded(
             Font font, List<Component> lines, int screenWidth) {
-        int maxWidth = maxTextWidth(screenWidth);
+        int maxWidth = maxTextWidth(screenWidth, Integer.MAX_VALUE);
         int firstWrapped = 0;
-        while (firstWrapped < lines.size() && font.width(lines.get(firstWrapped)) <= maxWidth) {
+        while (firstWrapped < lines.size() && !needsWrap(lines.get(firstWrapped), font, maxWidth)) {
             firstWrapped++;
         }
         if (firstWrapped == lines.size()) {
@@ -45,13 +53,17 @@ public final class LumenTooltipLayout {
         wrapped.addAll(font.split(lines.get(firstWrapped), maxWidth));
         for (int index = firstWrapped + 1; index < lines.size(); index++) {
             Component line = lines.get(index);
-            if (font.width(line) <= maxWidth) {
+            if (!needsWrap(line, font, maxWidth)) {
                 wrapped.add(line.getVisualOrderText());
             } else {
                 wrapped.addAll(font.split(line, maxWidth));
             }
         }
         return wrapped;
+    }
+
+    private static boolean needsWrap(Component line, Font font, int maxWidth) {
+        return !(line instanceof ClientTooltipComponent) && font.width(line) > maxWidth;
     }
 
     public static Vector2ic position(
@@ -102,10 +114,10 @@ public final class LumenTooltipLayout {
         tooltipSeenThisFrame = false;
     }
 
-    private static int maxTextWidth(int screenWidth) {
+    public static int maxTextWidth(int screenWidth, int vanillaWidth) {
         int availableWidth = Math.max(MIN_TEXT_WIDTH, screenWidth - SCREEN_PADDING);
         int configuredWidth = LumenConfigManager.current().modules.tooltip.maxWidth;
-        return configuredWidth == 0 ? availableWidth : configuredWidth;
+        return configuredWidth == 0 ? Math.min(availableWidth, vanillaWidth) : configuredWidth;
     }
 
     private static void updateScrollBounds(
