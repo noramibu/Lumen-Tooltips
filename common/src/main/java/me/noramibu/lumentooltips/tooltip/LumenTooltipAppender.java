@@ -74,6 +74,7 @@ public final class LumenTooltipAppender {
             LumenNavigationTooltip.append(stack, player, tooltip, config.modules.navigation);
         }
         appendEnderChestNotice(stack, tooltip, flag, config.modules.preview);
+        LumenBundleGuard.appendWarning(stack, tooltip);
         if (config.modules.tooltip.showControlHints) {
             appendControlHints(stack, tooltip, config);
         }
