@@ -1,6 +1,7 @@
 package me.noramibu.lumentooltips.tooltip.preview;
 
 import java.util.List;
+import me.noramibu.lumentooltips.tooltip.LumenBundleGuard;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.GuiPipeline;
@@ -39,7 +40,7 @@ public final class LumenBundleTooltipComponent implements TooltipComponent, Clie
     private final float fullness;
 
     public LumenBundleTooltipComponent(BundleContents contents) {
-        this.items = contents.itemCopies().toList();
+        this.items = contents.items().stream().map(LumenBundleGuard::copy).toList();
         this.rows = Math.max(1, (this.items.size() + COLUMNS - 1) / COLUMNS);
         this.selectedIndex = contents.getSelectedItemIndex();
         this.fullness = contents.weight().result().map(Number::floatValue).orElse(0.0F);
