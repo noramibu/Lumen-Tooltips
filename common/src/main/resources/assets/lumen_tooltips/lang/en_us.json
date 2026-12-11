@@ -326,6 +326,7 @@
   "tooltip.lumen_tooltips.book.pages": "Pages: %s",
   "tooltip.lumen_tooltips.preview.empty": "Empty",
   "tooltip.lumen_tooltips.ender_chest_unknown": "Ender Chest contents unknown. Open one first.",
+  "tooltip.lumen_tooltips.bundle_crash_blocked": "\u26a0 Bundle crash prevented by Lumen Tooltips",
   "tooltip.lumen_tooltips.extra.fuel_time": "Fuel time: %s",
   "tooltip.lumen_tooltips.extra.compost_chance": "Compost chance: %s",
   "tooltip.lumen_tooltips.extra.use_cooldown": "Use cooldown: %s",
