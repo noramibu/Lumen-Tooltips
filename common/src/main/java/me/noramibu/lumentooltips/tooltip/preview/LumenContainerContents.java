@@ -2,7 +2,6 @@ package me.noramibu.lumentooltips.tooltip.preview;
 
 import java.util.List;
 import java.util.Optional;
-import me.noramibu.lumentooltips.tooltip.LumenBundleGuard;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.util.CommonColors;
 import net.minecraft.world.item.BlockItem;
@@ -23,7 +22,7 @@ public final class LumenContainerContents {
         if (contents.isEmpty()) {
             return Optional.empty();
         }
-        return Optional.of(contents.items().stream().map(LumenBundleGuard::copy).toList());
+        return Optional.of(contents.itemCopies().toList());
     }
 
     public static boolean isOpenable(ItemStack stack) {
